@@ -93,16 +93,17 @@ tanpa aplikasi keuangan yang kompleks.
                                       sudah dicatat.    
   -----------------------------------------------------------------------
 
-### 5.2 Di luar ruang lingkup versi awal
+### 5.2 Di luar ruang lingkup versi awal (MVP)
 
-Agar proyek tetap sederhana dan realistis untuk dua orang, versi awal
-tidak mencakup: - Login, registrasi, dan pengelolaan akun. -
-Sinkronisasi data antarperangkat. - Integrasi rekening bank atau
+Agar versi awal (Fase 1) tetap sederhana dan realistis untuk dua orang,
+ruang lingkup MVP tidak mencakup: - Login, registrasi, dan pengelolaan
+akun. - Sinkronisasi data antarperangkat. - Integrasi rekening bank atau
 e-wallet. - Pengelolaan pemasukan, utang, dan anggaran. - Ekspor laporan
 PDF atau Excel. - Notifikasi otomatis.
 
-Fitur di luar ruang lingkup dapat dipertimbangkan sebagai pengembangan
-berikutnya.
+Fitur di luar ruang lingkup MVP yang dikerjakan pada **Fase 2**
+(Landing Page, Login, dan Register berbasis `localStorage`) dirinci
+pada **Bagian 19**.
 
 ## 6. Alur Penggunaan
 
@@ -369,3 +370,185 @@ Pembagian kerja dilakukan berdasarkan tanggung jawab UI/frontend dan
 JavaScript/fungsionalitas, dengan integrasi, pengujian, serta
 dokumentasi dikerjakan bersama. Dengan pendekatan ini, kedua anggota
 dapat berkontribusi secara jelas melalui GitHub.
+
+------------------------------------------------------------------------
+
+## 19. Pengembangan Fase 2: Landing Page, Login & Register
+
+Bagian ini menjadi acuan bersama untuk tugas tambahan setelah MVP selesai,
+menggunakan pendekatan **Opsi A** (*multi-page client-side* dengan
+`localStorage`).
+
+### 19.1 Struktur File & Pemetaan Halaman (Opsi A)
+
+Halaman dashboard MVP yang sebelumnya berada di `index.html` dipindahkan
+ke `dashboard.html`, sehingga `index.html` berfungsi sebagai halaman depan
+(Landing Page):
+
+```text
+Project-2-Kolaborasi/
+├── index.html          # Landing Page (Halaman Depan)
+├── landing.css         # Styling khusus Landing Page
+├── login.html          # Halaman Masuk (Login)
+├── register.html       # Halaman Daftar Akun (Register)
+├── auth.css            # Styling halaman Login & Register
+├── auth.js             # Logika register, login, validasi, sesi & proteksi
+├── dashboard.html      # Dashboard catatan pengeluaran (pindahan dari index.html MVP)
+├── style.css           # Stylesheet utama & variabel desain bersama (tema warna, font, tombol)
+├── script.js           # Logika CRUD transaksi, filter, & pemisahan data per user
+├── PRD_MoneyNote.md    # Dokumen PRD ini
+└── README.md           # Dokumentasi proyek
+```
+
+> **Catatan Konsistensi Desain:** Semua halaman (`index.html`,
+> `login.html`, `register.html`, `dashboard.html`) mengimpor `style.css`
+> terlebih dahulu agar palet warna (`--accent: #059669`, `--bg-page: #f4f6f8`,
+> `--text-primary: #0f172a`), tipografi, dan gaya komponen tetap seragam.
+
+### 19.2 Alur Pengguna Lengkap
+
+1.  Pengguna membuka `index.html` (**Landing Page**).
+2.  Pengguna melihat informasi produk dan menekan tombol **Masuk** (menuju
+    `login.html`) atau **Daftar / Mulai Sekarang** (menuju `register.html`).
+    -   Jika pengguna sudah memiliki sesi login aktif, tombol utama di
+        Landing Page dapat langsung mengarahkan ke `dashboard.html` (atau
+        ditangani otomatis saat membuka halaman auth).
+3.  Pengguna baru mendaftar di `register.html` -> akun tersimpan di
+    `localStorage` -> diarahkan ke `login.html` (atau langsung masuk ke
+    `dashboard.html`).
+4.  Pengguna masuk melalui `login.html` -> jika valid, sesi login disimpan ->
+    diarahkan ke `dashboard.html`.
+5.  Di `dashboard.html`:
+    -   Jika belum login, pengguna otomatis diarahkan kembali ke `login.html`.
+    -   Header menampilkan nama pengguna yang sedang login dan tombol **Keluar (Logout)**.
+    -   Menekan **Keluar** menghapus sesi aktif dan mengarahkan pengguna ke
+        `login.html` atau `index.html`.
+
+### 19.3 Pembagian Tugas Fase 2
+
+#### Penanggung Jawab Landing Page (`index.html` & `landing.css`)
+
+**Tanggung jawab utama:** merancang dan membangun halaman pengenalan
+aplikasi MoneyNote yang menarik, informatif, dan responsif.
+
+Bagian yang perlu ada pada Landing Page:
+
+1.  **Navbar / Header:** Logo + nama `MoneyNote`, link navigasi ringkas
+    (misal: *Fitur*, *Cara Kerja*), serta tombol **Masuk** (`href="login.html"`)
+    dan **Daftar** (`href="register.html"`).
+2.  **Hero Section:** Judul utama yang jelas (value proposition MoneyNote),
+    subjudul singkat, dan tombol CTA utama (misal *Mulai Catat Sekarang* ->
+    `href="register.html"` atau `login.html`) + preview singkat/ilustrasi
+    tampilan dashboard.
+3.  **Section Fitur Utama:** Menyoroti fitur MVP yang sudah ada (Catat Cepat,
+    Kategori Pengeluaran, Rekap & Filter Bulanan, Penyimpanan Lokal).
+4.  **Section Cara Kerja (3 Langkah Singkat):** Daftar/Masuk -> Catat Pengeluaran
+    -> Pantau Rekap Bulanan.
+5.  **CTA Penutup & Footer:** Ajakan mencoba MoneyNote dan footer konsisten
+    dengan proyek.
+
+**Aturan integrasi untuk bagian Landing Page:**
+
+-   Jangan mengubah logika bisnis di `script.js` atau file `login.html`/`register.html`/`auth.js`.
+-   Pastikan semua tombol/tautan masuk dan daftar mengarah tepat ke `login.html`
+    dan `register.html`.
+-   Gunakan variabel CSS dari `style.css` (misalnya `--accent`, `--bg-page`,
+    `--bg-surface`, `--text-primary`, `--border-color`) dan taruh styling
+    tambahan di `landing.css`.
+-   Pastikan tampilan responsif di layar ponsel maupun desktop.
+
+#### Penanggung Jawab Autentikasi — Login & Register (`login.html`, `register.html`, `auth.css`, `auth.js`, integrasi `dashboard.html` & `script.js`)
+
+**Tanggung jawab utama:** membangun alur registrasi, login, pengelolaan
+sesi berbasis `localStorage`, proteksi dashboard, dan pemisahan data
+transaksi per akun.
+
+Rincian kebutuhan fungsional:
+
+1.  **Halaman Register (`register.html`):**
+    -   Input: Nama Lengkap, Email (atau Username), Password, dan Konfirmasi Password.
+    -   Validasi: kolom wajib tidak boleh kosong, format email valid, password
+        minimal 6 karakter, konfirmasi password harus sama, dan email tidak boleh
+        duplikat dengan akun yang sudah terdaftar.
+2.  **Halaman Login (`login.html`):**
+    -   Input: Email/Username dan Password.
+    -   Validasi: kolom wajib tidak kosong, kecocokan email & password dengan
+        data akun di `localStorage`, tampilkan pesan error yang jelas jika salah.
+    -   Tautan navigasi antar-halaman: link ke `register.html` dan link kembali ke
+        Landing Page (`index.html`).
+3.  **Pengelolaan Sesi & Proteksi (`auth.js`):**
+    -   Jika user sudah login dan membuka `login.html` atau `register.html`,
+        arahkan otomatis ke `dashboard.html`.
+    -   Jika user belum login dan membuka `dashboard.html`, arahkan otomatis ke
+        `login.html`.
+    -   Tombol **Keluar (Logout)** di header `dashboard.html` menghapus sesi aktif.
+4.  **Pemisahan Data Transaksi per User (`script.js`):**
+    -   Menyesuaikan kunci `localStorage` transaksi berdasarkan user yang
+        sedang login (misal `moneynote_expenses_<userId>`), agar transaksi antar
+        akun tidak saling tercampur.
+
+### 19.4 Kontrak Data Autentikasi (`localStorage`)
+
+Agar integrasi antara `auth.js` dan `script.js` konsisten:
+
+-   **Daftar Akun (`moneynote_users`):** array of objects:
+
+```json
+[
+  {
+    "id": "usr_1733640000000",
+    "name": "Budi Santoso",
+    "email": "budi@example.com",
+    "password": "hashed_or_encoded_value",
+    "createdAt": "2026-12-08T07:45:00.000Z"
+  }
+]
+```
+
+-   **Sesi Aktif (`moneynote_session`):** object user yang sedang login
+    (tanpa menyimpan password):
+
+```json
+{
+  "userId": "usr_1733640000000",
+  "name": "Budi Santoso",
+  "email": "budi@example.com",
+  "loggedInAt": "2026-12-08T07:50:00.000Z"
+}
+```
+
+-   **Data Transaksi per User (`moneynote_expenses_<userId>`):** format array
+    objek transaksi tetap sama seperti **Bagian 13**.
+
+> **Catatan Keamanan:** Karena aplikasi berjalan 100% di sisi klien tanpa
+> backend/server, autentikasi ini bersifat simulasi edukasi di browser lokal
+> (bukan untuk data sensitif produksi).
+
+### 19.5 Alur Git & Rencana Kerja Fase 2
+
+1.  **Persiapan Awal (`main`):** Pastikan branch `feature/expense-logic`
+    sudah di-merge ke `main`, lalu pindahkan dashboard awal ke `dashboard.html`
+    sebagai titik awal bersama (atau disepakati sebelum bercabang).
+2.  **Branch Paralel:**
+    -   Penanggung jawab Landing Page bekerja di branch `feature/landing-page`.
+    -   Penanggung jawab Login & Register bekerja di branch `feature/auth-login`.
+3.  **Integrasi & Review:**
+    -   Buat Pull Request masing-masing ke `main` dan lakukan review silang.
+    -   Uji alur penuh: `index.html` -> `register.html` -> `login.html` ->
+        `dashboard.html` -> Logout.
+    -   Perbarui `README.md` agar menjelaskan struktur halaman baru.
+
+### 19.6 Kriteria Keberhasilan Fase 2 (Acceptance Criteria)
+
+-   [ ] `index.html` menampilkan Landing Page yang jelas, responsif, dan
+        memiliki tombol menuju `login.html` serta `register.html`.
+-   [ ] Pengguna baru dapat mendaftar akun di `register.html` dengan validasi
+        input dan pencegahan email duplikat.
+-   [ ] Pengguna dapat login melalui `login.html` dan gagal masuk jika
+        kredensial tidak sesuai.
+-   [ ] `dashboard.html` tidak dapat diakses sebelum login (otomatis redirect
+        ke `login.html`).
+-   [ ] Nama pengguna tampil di header `dashboard.html` dan tombol Logout
+        berfungsi menghapus sesi.
+-   [ ] Data pengeluaran tersimpan terpisah untuk masing-masing akun di browser
+        yang sama.
