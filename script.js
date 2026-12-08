@@ -20,7 +20,7 @@
   // ==========================================================================
   // 1. Konstanta & Kamus Data
   // ==========================================================================
-  const STORAGE_KEY = 'moneynote_expenses';
+  const BASE_STORAGE_KEY = 'moneynote_expenses';
 
   const MONTH_NAMES = {
     '01': 'Januari',
@@ -47,10 +47,13 @@
   // ==========================================================================
   let expenses = [];
   let editingId = null; // Menyimpan ID transaksi saat mode edit aktif
+  let activeStorageKey = BASE_STORAGE_KEY;
 
   // ==========================================================================
-  // 3. Selektor Elemen DOM (Sesuai kesepakatan dengan index.html)
+  // 3. Selektor Elemen DOM (Sesuai kesepakatan dengan dashboard.html)
   // ==========================================================================
+  const currentUserNameEl = document.getElementById('current-user-name');
+  const logoutBtn = document.getElementById('logout-btn');
   const form = document.getElementById('expense-form');
   const descInput = document.getElementById('expense-description');
   const amountInput = document.getElementById('expense-amount');
@@ -137,7 +140,7 @@
    */
   function loadExpenses() {
     try {
-      const data = localStorage.getItem(STORAGE_KEY);
+      const data = localStorage.getItem(activeStorageKey);
       if (!data) return [];
       const parsed = JSON.parse(data);
       return Array.isArray(parsed) ? parsed : [];
@@ -152,7 +155,7 @@
    */
   function saveExpenses() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+      localStorage.setItem(activeStorageKey, JSON.stringify(expenses));
     } catch (err) {
       console.error('Gagal menyimpan data ke localStorage:', err);
       showError('Gagal menyimpan data ke penyimpanan lokal browser.');
@@ -487,6 +490,21 @@
   // 8. Inisialisasi Aplikasi
   // ==========================================================================
   function init() {
+    // 0. Pastikan sesi login aktif dan pisahkan storage per akun
+    const auth = window.MoneyNoteAuth;
+    if (auth) {
+      const session = auth.requireAuth('login.html');
+      if (!session) return;
+
+      activeStorageKey = `${BASE_STORAGE_KEY}_${session.userId}`;
+      if (currentUserNameEl) {
+        currentUserNameEl.textContent = session.name || session.email || 'Pengguna';
+      }
+      if (logoutBtn) {
+        logoutBtn.addEventListener('click', () => auth.logout('login.html'));
+      }
+    }
+
     // 1. Muat data dari localStorage
     expenses = loadExpenses();
 

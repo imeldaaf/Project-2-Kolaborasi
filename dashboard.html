@@ -6,11 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MoneyNote — Catatan Pengeluaran Harian</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- Script logika aplikasi dikerjakan oleh Anggota 2 pada file script.js -->
+  <!-- Autentikasi & logika aplikasi -->
+  <script src="auth.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 
-<body>
+<body data-page="dashboard">
   <div class="app-shell">
     <!-- 1. Header -->
     <header class="app-header">
@@ -28,9 +29,15 @@
           <p class="brand-subtitle">Catatan Pengeluaran Harian</p>
         </div>
       </div>
-      <span class="storage-badge" title="Data tersimpan otomatis di browser ini">
-        Penyimpanan Lokal
-      </span>
+      <div class="header-actions">
+        <span class="storage-badge" title="Data tersimpan otomatis di browser ini">
+          Penyimpanan Lokal
+        </span>
+        <div class="user-menu">
+          <span id="current-user-name" class="user-badge">Pengguna</span>
+          <button type="button" id="logout-btn" class="btn-logout">Keluar</button>
+        </div>
+      </div>
     </header>
 
     <main class="main-grid">
